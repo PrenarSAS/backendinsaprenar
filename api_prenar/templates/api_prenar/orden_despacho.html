@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Orden de Cargue</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      margin: 20px;
+      color: #000;
+    }
+    /* Contenedor para cada copia de la orden */
+    .order-copy {
+      margin-bottom: 20px;
+    }
+    /* Salto de página */
+    .new-page {
+      page-break-before: always;
+    }
+    /* Encabezado adaptado para xhtml2pdf */
+    .header-table {
+      width: 100%;
+      border: 1px solid #000;
+      border-collapse: collapse;
+      margin-bottom: 5px;
+    }
+    .header-table td {
+      border: 1px solid #000;
+      padding: 5px;
+      vertical-align: middle;
+    }
+    .title {
+      font-size: 12px;
+      font-weight: bold;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #000;
+    }
+    .subtitle {
+      font-size: 11px;
+      margin-top: 10px;
+    }
+    hr {
+      margin: 5px 0;
+      border: none;
+      border-top: 1px solid #000;
+    }
+    /* Resto del CSS (tablas, observaciones, firmas) se puede mantener */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      
+    }
+    .info-table td {
+      padding-top: 2px;
+      vertical-align: top;
+      border: 1px solid #000;
+    }
+    .section-title {
+      font-weight: bold;
+      font-size: 14px;
+      text-align: center;
+      margin: 15px 0 0 0;
+    }
+    .products-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 5px;
+    }
+    .products-table th,
+    .products-table td {
+      padding-top: 2px;
+      border: 1px solid #000;
+      text-align: left;
+    }
+    .products-table th {
+      background-color: #f0f0f0;
+    }
+    .observations-table {
+      width: 100%;
+      border-collapse: collapse;
+      padding-top: 2px;
+    }
+
+    .title-observation {
+      text-align: center;
+      font-size: larger;
+    }
+
+    .observations-table td {
+      padding: 5px;        /* Ajusta el padding según necesites */
+      border: 1px solid #000;
+    }
+    .firmas-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    table-layout: fixed;
+  }
+  .firmas-table td {
+    border: 1px solid #000;
+    padding: 2px;
+    vertical-align: middle;
+    width: 50%; /* Se cambia de 33% a 50% */
+  }
+    .firma-notes {
+      font-size: 8px;
+      text-align: center;
+      margin-top: 10px;
+      padding: 5px;
+    }
+    
+    /* Evitar que una fila se parta entre páginas */
+  .products-table { 
+    page-break-inside: auto; 
+  }
+
+  .products-table tr { 
+    page-break-inside: avoid; 
+    page-break-after: auto; 
+  }
+
+  .products-table td, 
+  .products-table th { 
+    page-break-inside: avoid; 
+  }
+
+  /* (Opcional) para que no desborde texto */
+  .products-table td { 
+    word-wrap: break-word; 
+  }
+  </style>
+</head>
+<body>
+
+  <!-- Primera copia de la orden -->
+  <div class="order-copy">
+    <!-- Encabezado / Logo / Datos principales usando tabla -->
+    <table class="header-table">
+      <tr>
+        <td style="width: 33%; text-align: left;">
+          <img src="data:image/jpeg;base64,{{ logo_base64 }}" alt="Logo" style="width:190px;">
+        </td>
+        <td style="width: 34%; text-align: center;">
+          <div class="title">Orden de Cargue</div>
+          <div class="subtitle">Gestion de operaciones y produccion</div>
+        </td>
+        <td style="width: 33%; text-align: center;">
+          <strong>Orden de Cargue N°: </strong>{{cargo_number}}
+        </td>
+      </tr>
+    </table>
+
+    <!-- Tabla de información principal -->
+    <table class="info-table">
+      <tr>
+        <td><strong>Fecha:</strong> {{ dispatch_date }}</td>
+        <td><strong>Hora Entrada:</strong> {{ entry_time }}</td>
+        <td><strong>Hora Salida:</strong> {{ departure_time }}</td>
+        
+      </tr>
+      <tr>
+        <td><strong>No. Pedido:</strong> {{ order_code }}</td>
+        <td><strong>Cliente:</strong> {{ client_name }}</td>
+        <td><strong>Transportador:</strong> {{ driver }}</td>
+        
+      </tr>
+      <tr>
+        <td><strong>Cédula Transp.:</strong> {{ driver_identification }}</td>
+        <td><strong>Placa Veh.:</strong> {{ plate }}</td>
+        <td><strong>Tipo Vehículo:</strong> {{ vehicle_type }}</td>
+        
+      </tr>
+      <tr>
+        <td><strong>Contacto:</strong> {{ phone }}</td>
+        <td><strong>No. Orden Prod.:</strong> {{ production_number }}</td>
+        <td></td>
+      </tr>
+    </table>
+
+    <!-- Sección de productos -->
+    <div class="section-title">Detalle de Productos</div>
+    <table class="products-table">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Color</th>
+          <th>Cantidad</th>
+          <th>Núm. Estibas</th>
+          <th>Lote</th>
+          <th>Núm. Rótulo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr>
+          <td>{{ product.name }}</td>
+          <td>{{ product.color }}</td>
+          <td>{{ product.cantidad }}</td>
+          <td>{{ product.numero_estibas }}</td>
+          <td>{{ product.lote }}</td>
+          <td>{{ product.numero_rotulo }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Párrafo con totales globales -->
+    <p style="margin-top:6px; font-size:10px;">
+      <strong>Totales:</strong> Estibas: {{ total_estibas }} — Cantidad General Productos: {{ total_cantidad }}
+    </p>
+
+    <!-- Totales por producto en párrafos -->
+    <div style="margin-top:6px; font-size:10px;">
+      <strong>Totales por producto:</strong>
+      {% for item in totales_por_producto %}
+        <p style="margin:2px 0;">
+          •{{ item.name }}{% if item.color %} ({{ item.color }}){% endif %}:
+          Cantidad: {{ item.cantidad_total }}
+        </p>
+      {% endfor %}
+    </div>
+
+    <!-- Observaciones -->
+    <table class="observations-table">
+      <tr>
+        <td class="title-observation"><strong>Observaciones</strong></td>
+      </tr>
+      <tr>
+        <td>{{ observation }}</td>
+      </tr>
+    </table>
+
+    <!-- Sección de Firmas -->
+    <table class="firmas-table">
+      <tr>
+        <td><strong>Autoriza Despacho:</strong></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><strong>Encargado de Almacén:</strong></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><strong>Recibe a Satisfacción:</strong></td>
+        <td></td>
+      </tr>
+    </table>
+
+    <!-- Notas debajo de las firmas -->
+    <div class="firma-notes">
+      <p>
+        el transportador acepta que ha recibido la cantidad descrita en el siguiente documento sin imperfectos y condiciones óptimas para su instalacion. las estibas deben ser devueltas en el próximo cargue, de no ser regresadas se pasará una cuenta de cobro por 25000 cada estiba.
+      </p>
+    </div>
+  </div>
+
+</body>
+</html>
